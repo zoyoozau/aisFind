@@ -864,6 +864,14 @@
       transition: transform 0.3s ease;
     }
 
+    #settings-modal .modal-card {
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
     .modal-overlay.active .modal-card {
       transform: scale(1);
     }
@@ -1221,6 +1229,13 @@
 
     /* ─── MOBILE RESPONSIVE UI/UX OPTIMIZATIONS ──────────────── */
     @media (max-width: 600px) {
+      #settings-modal .modal-card {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+
       .app-container {
         padding: 1rem 0.75rem;
       }
@@ -1705,9 +1720,6 @@
             <div class="input-wrapper">
               <i data-lucide="link" class="prefix-icon"></i>
               <input type="url" id="api-url" class="form-input" placeholder="https://api.aisth.pp.ua/index.php" autocomplete="off">
-            </div>
-            <div class="help-text">
-              ใช้ URL ของไฟล์ <strong>api/index.php</strong> บน Plesk เช่น <strong>https://api.aisth.pp.ua/index.php</strong>
             </div>
           </div>
           <button type="button" class="btn-sync" style="width: 100%; justify-content: center; padding: 12px;" onclick="testApiConnection()">
