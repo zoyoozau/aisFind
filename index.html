@@ -1394,13 +1394,8 @@
     <div id="setup-banner-alert" class="setup-banner" style="display: none;">
       <span>
         <i class="lucide-alert-triangle" style="color: var(--warning);"></i>
-        ระบบยังไม่ได้เชื่อมต่อฐานข้อมูล กรุณาตั้งค่า API เพื่อเริ่มบันทึกข้อมูล
+        ระบบยังไม่พร้อมเชื่อมต่อฐานข้อมูล กรุณาติดต่อผู้ดูแลระบบ
       </span>
-      <button class="setup-btn" onclick="openSettingsModal()">
-        <i class="lucide-settings"
-          style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>
-        ตั้งค่าเดี๋ยวนี้
-      </button>
     </div>
 
     <!-- 1. หน้าล็อกอิน (AUTH SCREEN) -->
@@ -1459,7 +1454,7 @@
             <div class="user-name" id="user-display-name">ผู้ใช้งานระบบ</div>
             <div class="user-role">ผู้บันทึกข้อมูล</div>
           </div>
-          <button class="btn-icon" title="ตั้งค่าระบบ API" onclick="openSettingsModal()">
+          <button class="btn-icon" title="ตั้งค่าข้อมูลส่วนตัว" onclick="openSettingsModal()">
             <i data-lucide="settings"></i>
           </button>
           <button class="btn-logout" onclick="handleLogout()">
@@ -1702,7 +1697,7 @@
       <div class="modal-header">
         <h3 class="modal-title">
           <i data-lucide="user-cog" style="color: var(--primary);"></i>
-          ตั้งค่าระบบและข้อมูลส่วนตัว
+          ตั้งค่าข้อมูลส่วนตัว
         </h3>
         <button class="btn-close-modal" onclick="closeSettingsModal()">
           <i data-lucide="x" style="width: 24px; height: 24px;"></i>
@@ -1710,24 +1705,6 @@
       </div>
 
       <form id="settings-form" onsubmit="saveSettings(event)">
-        <div class="settings-section">
-          <div class="settings-section-title">
-            <i data-lucide="database" style="color: var(--primary);"></i>
-            เชื่อมต่อฐานข้อมูล
-          </div>
-          <div class="form-group" style="margin-bottom: 1rem;">
-            <label class="form-label" for="api-url">PHP API URL</label>
-            <div class="input-wrapper">
-              <i data-lucide="link" class="prefix-icon"></i>
-              <input type="url" id="api-url" class="form-input" placeholder="https://api.aisth.pp.ua/index.php" autocomplete="off">
-            </div>
-          </div>
-          <button type="button" class="btn-sync" style="width: 100%; justify-content: center; padding: 12px;" onclick="testApiConnection()">
-            <i data-lucide="sparkles" id="test-icon"></i>
-            ทดสอบการเชื่อมต่อ
-          </button>
-        </div>
-
         <div id="profile-settings-section" class="settings-section">
           <div class="settings-section-title">
             <i data-lucide="user-cog" style="color: var(--primary);"></i>
@@ -2027,12 +2004,7 @@
 
     // ─── MODAL CONTROLS ────────────────────────────────────
     function openSettingsModal() {
-      const apiInput = document.getElementById('api-url');
       const profileSection = document.getElementById('profile-settings-section');
-
-      if (apiInput) {
-        apiInput.value = STATE.apiUrl;
-      }
 
       if (STATE.currentUser) {
         profileSection.style.display = 'block';
@@ -2040,7 +2012,8 @@
         document.getElementById('edit-display-name').value = STATE.currentUser.name;
         document.getElementById('edit-password').value = '';
       } else {
-        profileSection.style.display = 'none';
+        showToast('กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลส่วนตัว', 'warning');
+        return;
       }
 
       document.getElementById('settings-modal').classList.add('active');
@@ -2152,14 +2125,12 @@
       showScreen('auth-screen');
     }
 
-    // ─── API SETTINGS LOGIC ────────────────────────────────
+    // ─── PROFILE SETTINGS LOGIC ────────────────────────────
     async function saveSettings(e) {
       e.preventDefault();
 
-      const apiInput = document.getElementById('api-url');
-      const nextApiUrl = normalizeApiUrl(apiInput.value);
-      if (!nextApiUrl) {
-        showToast('กรุณากรอก PHP API URL ก่อนบันทึก', 'warning');
+      if (!STATE.currentUser) {
+        showToast('กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลส่วนตัว', 'warning');
         return;
       }
 
@@ -2170,16 +2141,6 @@
       lucide.createIcons();
 
       try {
-        STATE.apiUrl = nextApiUrl;
-        localStorage.setItem('aisFix_api_url', nextApiUrl);
-        checkApiConfigStatus();
-
-        if (!STATE.currentUser) {
-          closeSettingsModal();
-          showToast('บันทึก API URL เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้', 'success');
-          return;
-        }
-
         const newUsername = document.getElementById('edit-username').value.trim();
         const newDisplayName = document.getElementById('edit-display-name').value.trim();
         const newPassword = document.getElementById('edit-password').value.trim();
@@ -2215,40 +2176,6 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = origHtml;
-        lucide.createIcons();
-      }
-    }
-
-    async function testApiConnection() {
-      const urlInput = document.getElementById('api-url').value.trim();
-      if (!urlInput) {
-        showToast('กรุณากรอก URL ก่อนทดสอบ', 'warning');
-        return;
-      }
-
-      const icon = document.getElementById('test-icon');
-      icon.setAttribute('data-lucide', 'refresh-cw');
-      icon.classList.add('spinner');
-      lucide.createIcons();
-
-      try {
-        const normalizedUrl = normalizeApiUrl(urlInput);
-        const data = await apiGet('health', {}, normalizedUrl);
-
-        if (data.status === 'ok') {
-          STATE.apiUrl = normalizedUrl;
-          localStorage.setItem('aisFix_api_url', normalizedUrl);
-          checkApiConfigStatus();
-          showToast(data.message || 'เชื่อมต่อ API สำเร็จ! ฐานข้อมูลทำงานเป็นปกติ', 'success');
-        } else {
-          showToast('API ตอบกลับผิดพลาด: ' + (data.message || 'ไม่มีรายละเอียด'), 'warning');
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('ไม่สามารถเชื่อมต่อ API ได้ กรุณาตรวจสอบ URL, SSL, CORS หรือ config.php', 'error');
-      } finally {
-        icon.setAttribute('data-lucide', 'sparkles');
-        icon.classList.remove('spinner');
         lucide.createIcons();
       }
     }
