@@ -853,7 +853,7 @@
     }
 
     .modal-card {
-      max-width: 500px;
+      max-width: 560px;
       width: calc(100% - 32px);
       background: var(--bg-modal);
       border: 1px solid var(--border-color);
@@ -910,6 +910,30 @@
 
     .help-text strong {
       color: var(--primary);
+    }
+
+    .settings-section {
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+      background: var(--stat-card-bg);
+    }
+
+    .settings-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-outfit);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+    }
+
+    .settings-action-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
     }
 
     /* ─── LOADING SPINNER ─────────────────────────────────── */
@@ -1355,7 +1379,7 @@
     <div id="setup-banner-alert" class="setup-banner" style="display: none;">
       <span>
         <i class="lucide-alert-triangle" style="color: var(--warning);"></i>
-        ระบบยังไม่ได้เชื่อมต่อ Google Sheets API กรุณาตั้งค่าเพื่อเริ่มบันทึกข้อมูล
+        ระบบยังไม่ได้เชื่อมต่อฐานข้อมูล กรุณาตั้งค่า API เพื่อเริ่มบันทึกข้อมูล
       </span>
       <button class="setup-btn" onclick="openSettingsModal()">
         <i class="lucide-settings"
@@ -1522,7 +1546,7 @@
                 <svg class="spinner" viewBox="0 0 50 50" style="color: var(--primary);">
                   <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
                 </svg>
-                <p style="margin-top: 8px;">กำลังดึงประวัติการบันทึกจาก Google Sheet...</p>
+                <p style="margin-top: 8px;">กำลังดึงประวัติการบันทึกจากฐานข้อมูล...</p>
               </div>
             </div>
           </section>
@@ -1663,7 +1687,7 @@
       <div class="modal-header">
         <h3 class="modal-title">
           <i data-lucide="user-cog" style="color: var(--primary);"></i>
-          ตั้งค่าข้อมูลส่วนตัว
+          ตั้งค่าระบบและข้อมูลส่วนตัว
         </h3>
         <button class="btn-close-modal" onclick="closeSettingsModal()">
           <i data-lucide="x" style="width: 24px; height: 24px;"></i>
@@ -1671,28 +1695,55 @@
       </div>
 
       <form id="settings-form" onsubmit="saveSettings(event)">
-        <div class="form-group" style="margin-bottom: 1.2rem;">
-          <label class="form-label" for="edit-username">เปลี่ยน ชื่อผู้ใช้งาน</label>
-          <div class="input-wrapper">
-            <i data-lucide="user" class="prefix-icon"></i>
-            <input type="text" id="edit-username" class="form-input" placeholder="กรอกชื่อผู้ใช้งานใหม่..." required autocomplete="off">
+        <div class="settings-section">
+          <div class="settings-section-title">
+            <i data-lucide="database" style="color: var(--primary);"></i>
+            เชื่อมต่อฐานข้อมูล
           </div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label" for="api-url">PHP API URL</label>
+            <div class="input-wrapper">
+              <i data-lucide="link" class="prefix-icon"></i>
+              <input type="url" id="api-url" class="form-input" placeholder="https://api.aisth.pp.ua/index.php" autocomplete="off">
+            </div>
+            <div class="help-text">
+              ใช้ URL ของไฟล์ <strong>api/index.php</strong> บน Plesk เช่น <strong>https://api.aisth.pp.ua/index.php</strong>
+            </div>
+          </div>
+          <button type="button" class="btn-sync" style="width: 100%; justify-content: center; padding: 12px;" onclick="testApiConnection()">
+            <i data-lucide="sparkles" id="test-icon"></i>
+            ทดสอบการเชื่อมต่อ
+          </button>
         </div>
 
-        <div class="form-group" style="margin-bottom: 1.2rem;">
-          <label class="form-label" for="edit-display-name">เปลี่ยน ชื่อแสดงผล</label>
-          <div class="input-wrapper">
-            <i data-lucide="user-check" class="prefix-icon"></i>
-            <input type="text" id="edit-display-name" class="form-input" placeholder="กรอกชื่อแสดงผลใหม่..." required autocomplete="off">
+        <div id="profile-settings-section" class="settings-section">
+          <div class="settings-section-title">
+            <i data-lucide="user-cog" style="color: var(--primary);"></i>
+            ข้อมูลส่วนตัว
           </div>
-        </div>
+          <div class="form-group" style="margin-bottom: 1.2rem;">
+            <label class="form-label" for="edit-username">เปลี่ยน ชื่อผู้ใช้งาน</label>
+            <div class="input-wrapper">
+              <i data-lucide="user" class="prefix-icon"></i>
+              <input type="text" id="edit-username" class="form-input" placeholder="กรอกชื่อผู้ใช้งานใหม่..." autocomplete="off">
+            </div>
+          </div>
 
-        <div class="form-group" style="margin-bottom: 1.2rem;">
-          <label class="form-label" for="edit-password">เปลี่ยน รหัสผ่าน</label>
-          <div class="input-wrapper">
-            <i data-lucide="lock" class="prefix-icon"></i>
-            <input type="password" id="edit-password" class="form-input" placeholder="กรอกรหัสผ่านใหม่..." required autocomplete="new-password">
-            <i data-lucide="eye" class="toggle-pass" id="edit-password-toggle" onclick="toggleEditPasswordVisibility()"></i>
+          <div class="form-group" style="margin-bottom: 1.2rem;">
+            <label class="form-label" for="edit-display-name">เปลี่ยน ชื่อแสดงผล</label>
+            <div class="input-wrapper">
+              <i data-lucide="user-check" class="prefix-icon"></i>
+              <input type="text" id="edit-display-name" class="form-input" placeholder="กรอกชื่อแสดงผลใหม่..." autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="edit-password">เปลี่ยน รหัสผ่าน</label>
+            <div class="input-wrapper">
+              <i data-lucide="lock" class="prefix-icon"></i>
+              <input type="password" id="edit-password" class="form-input" placeholder="เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยนรหัสผ่าน" autocomplete="new-password">
+              <i data-lucide="eye" class="toggle-pass" id="edit-password-toggle" onclick="toggleEditPasswordVisibility()"></i>
+            </div>
           </div>
         </div>
 
@@ -1743,12 +1794,78 @@
     })();
 
     // ─── STATE MANAGEMENT ──────────────────────────────────
+    const DEFAULT_API_URL = 'https://theprojecthouseth.com/api/index.php';
+
+    function getInitialApiUrl() {
+      const savedUrl = localStorage.getItem('aisFix_api_url') || '';
+      if (savedUrl.includes('script.google.com')) {
+        localStorage.setItem('aisFix_api_url', DEFAULT_API_URL);
+        return DEFAULT_API_URL;
+      }
+      return savedUrl || DEFAULT_API_URL;
+    }
+
     const STATE = {
-      currentUser: null,  // { username, name }
-      apiUrl: localStorage.getItem('aisFix_api_url') || 'https://script.google.com/macros/s/AKfycbxKx2OBL7kC1450n0fSSTzY9oZaViSefZCqisKcecM66QWANw3OZYxV6NfgC3-hCYvyOQ/exec',
+      currentUser: null,  // { username, name, token }
+      apiUrl: getInitialApiUrl(),
       history: [],
-      pendingDelete: null // { digitNumber, timestamp, rowElement }
+      pendingDelete: null // { recordId, digitNumber, timestamp, rowElement }
     };
+
+    function normalizeApiUrl(url) {
+      return String(url || '').trim();
+    }
+
+    function buildApiUrl(action, params = {}, apiUrl = STATE.apiUrl) {
+      const baseUrl = normalizeApiUrl(apiUrl);
+      if (!baseUrl) {
+        throw new Error('ยังไม่ได้ตั้งค่า API URL');
+      }
+
+      const url = new URL(baseUrl, window.location.href);
+      url.searchParams.set('action', action);
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          url.searchParams.set(key, value);
+        }
+      });
+      return url.toString();
+    }
+
+    async function parseApiResponse(response) {
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        throw new Error('API ไม่ได้ส่งข้อมูล JSON กลับมา');
+      }
+
+      if (!response.ok && data.status !== 'error') {
+        throw new Error(data.message || 'API ตอบกลับผิดพลาด');
+      }
+
+      return data;
+    }
+
+    async function apiGet(action, params = {}, apiUrl = STATE.apiUrl) {
+      const response = await fetch(buildApiUrl(action, params, apiUrl));
+      return parseApiResponse(response);
+    }
+
+    async function apiPost(action, payload = {}, includeAuth = true) {
+      const body = { action, ...payload };
+      if (includeAuth && STATE.currentUser && STATE.currentUser.token) {
+        body.token = STATE.currentUser.token;
+      }
+
+      const response = await fetch(STATE.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(body)
+      });
+      return parseApiResponse(response);
+    }
 
     // ─── THEME CONTROLS ────────────────────────────────────
     function initTheme() {
@@ -1795,10 +1912,16 @@
       // ตรวจสอบ Session ที่เซฟไว้
       const savedUser = sessionStorage.getItem('aisFix_user');
       if (savedUser) {
-        STATE.currentUser = JSON.parse(savedUser);
-        showScreen('dashboard-screen');
-        updateUserDisplay();
-        loadUserHistory();
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.token) {
+          STATE.currentUser = parsedUser;
+          showScreen('dashboard-screen');
+          updateUserDisplay();
+          loadUserHistory();
+        } else {
+          sessionStorage.removeItem('aisFix_user');
+          showScreen('auth-screen');
+        }
       } else {
         showScreen('auth-screen');
       }
@@ -1892,14 +2015,24 @@
 
     // ─── MODAL CONTROLS ────────────────────────────────────
     function openSettingsModal() {
-      if (!STATE.currentUser) {
-        showToast('กรุณาเข้าสู่ระบบก่อนทำการตั้งค่า', 'warning');
-        return;
+      const apiInput = document.getElementById('api-url');
+      const profileSection = document.getElementById('profile-settings-section');
+
+      if (apiInput) {
+        apiInput.value = STATE.apiUrl;
       }
-      document.getElementById('edit-username').value = STATE.currentUser.username;
-      document.getElementById('edit-display-name').value = STATE.currentUser.name;
-      document.getElementById('edit-password').value = '';
+
+      if (STATE.currentUser) {
+        profileSection.style.display = 'block';
+        document.getElementById('edit-username').value = STATE.currentUser.username;
+        document.getElementById('edit-display-name').value = STATE.currentUser.name;
+        document.getElementById('edit-password').value = '';
+      } else {
+        profileSection.style.display = 'none';
+      }
+
       document.getElementById('settings-modal').classList.add('active');
+      lucide.createIcons();
     }
 
     function toggleEditPasswordVisibility() {
@@ -1955,7 +2088,6 @@
       const btnIcon = document.getElementById('login-btn-icon');
 
       const payload = {
-        action: 'login',
         username: userEl.value.trim(),
         password: passEl.value.trim()
       };
@@ -1968,14 +2100,7 @@
       lucide.createIcons();
 
       try {
-        // ใช้ text/plain เพื่อเลี่ยงการตรวจ CORS Preflight จากเบราว์เซอร์
-        const response = await fetch(STATE.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await response.json();
+        const data = await apiPost('login', payload, false);
 
         if (data.status === 'ok') {
           STATE.currentUser = data.user;
@@ -2008,6 +2133,8 @@
 
     function handleLogout() {
       STATE.currentUser = null;
+      STATE.history = [];
+      STATE.pendingDelete = null;
       sessionStorage.removeItem('aisFix_user');
       showToast('ออกจากระบบเรียบร้อยแล้ว', 'success');
       showScreen('auth-screen');
@@ -2016,14 +2143,13 @@
     // ─── API SETTINGS LOGIC ────────────────────────────────
     async function saveSettings(e) {
       e.preventDefault();
-      if (!STATE.apiUrl || !STATE.currentUser) {
-        showToast('ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาล็อกอินใหม่', 'error');
+
+      const apiInput = document.getElementById('api-url');
+      const nextApiUrl = normalizeApiUrl(apiInput.value);
+      if (!nextApiUrl) {
+        showToast('กรุณากรอก PHP API URL ก่อนบันทึก', 'warning');
         return;
       }
-
-      const newUsername = document.getElementById('edit-username').value.trim();
-      const newDisplayName = document.getElementById('edit-display-name').value.trim();
-      const newPassword = document.getElementById('edit-password').value.trim();
 
       const submitBtn = e.target.querySelector('button[type="submit"]');
       const origHtml = submitBtn.innerHTML;
@@ -2031,25 +2157,38 @@
       submitBtn.innerHTML = '<i class="lucide-refresh-cw spinner" style="width: 18px; height: 18px;"></i> กำลังบันทึก...';
       lucide.createIcons();
 
-      const payload = {
-        action: 'updateProfile',
-        currentUsername: STATE.currentUser.username,
-        newUsername: newUsername,
-        newPassword: newPassword,
-        newName: newDisplayName
-      };
-
       try {
-        const response = await fetch(STATE.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
+        STATE.apiUrl = nextApiUrl;
+        localStorage.setItem('aisFix_api_url', nextApiUrl);
+        checkApiConfigStatus();
+
+        if (!STATE.currentUser) {
+          closeSettingsModal();
+          showToast('บันทึก API URL เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้', 'success');
+          return;
+        }
+
+        const newUsername = document.getElementById('edit-username').value.trim();
+        const newDisplayName = document.getElementById('edit-display-name').value.trim();
+        const newPassword = document.getElementById('edit-password').value.trim();
+
+        if (!newUsername || !newDisplayName) {
+          showToast('กรุณากรอกชื่อผู้ใช้และชื่อแสดงผลให้ครบถ้วน', 'warning');
+          return;
+        }
+
+        const data = await apiPost('updateProfile', {
+          newUsername: newUsername,
+          newPassword: newPassword,
+          newName: newDisplayName
         });
-        const data = await response.json();
 
         if (data.status === 'ok') {
-          STATE.currentUser = data.user;
-          sessionStorage.setItem('aisFix_user', JSON.stringify(data.user));
+          STATE.currentUser = {
+            ...STATE.currentUser,
+            ...data.user
+          };
+          sessionStorage.setItem('aisFix_user', JSON.stringify(STATE.currentUser));
 
           updateUserDisplay();
           await loadUserHistory();
@@ -2081,18 +2220,20 @@
       lucide.createIcons();
 
       try {
-        // ทดสอบส่ง Get Action โง่ๆ ไปเช็กการตอบรับ
-        const response = await fetch(`${urlInput}?action=getUserData&username=test_check_system`);
-        const data = await response.json();
+        const normalizedUrl = normalizeApiUrl(urlInput);
+        const data = await apiGet('health', {}, normalizedUrl);
 
         if (data.status === 'ok') {
-          showToast('เชื่อมต่อ API สำเร็จ! ฐานข้อมูลทำงานเป็นปกติ', 'success');
+          STATE.apiUrl = normalizedUrl;
+          localStorage.setItem('aisFix_api_url', normalizedUrl);
+          checkApiConfigStatus();
+          showToast(data.message || 'เชื่อมต่อ API สำเร็จ! ฐานข้อมูลทำงานเป็นปกติ', 'success');
         } else {
-          showToast('รับผลลัพธ์แปลกๆ จากสคริปต์: ' + (data.message || 'ไม่มี'), 'warning');
+          showToast('API ตอบกลับผิดพลาด: ' + (data.message || 'ไม่มีรายละเอียด'), 'warning');
         }
       } catch (err) {
         console.error(err);
-        showToast('ไม่สามารถเชื่อมต่อได้: ตรวจสอบ URL หรือต้องตั้งค่าสิทธิ์ให้เข้าถึงแบบ "Anyone" ใน Apps Script', 'error');
+        showToast('ไม่สามารถเชื่อมต่อ API ได้ กรุณาตรวจสอบ URL, SSL, CORS หรือ config.php', 'error');
       } finally {
         icon.setAttribute('data-lucide', 'sparkles');
         icon.classList.remove('spinner');
@@ -2163,25 +2304,17 @@
 
       // ตั้งค่า UI โหลด
       submitBtn.disabled = true;
-      btnText.textContent = 'กำลังอัปเดตชีต...';
+      btnText.textContent = 'กำลังอัปเดตฐานข้อมูล...';
       btnIcon.setAttribute('data-lucide', 'refresh-cw');
       btnIcon.classList.add('spinner');
       lucide.createIcons();
 
       const payload = {
-        action: 'addData',
-        username: STATE.currentUser.username,
         digitNumber: digitVal
       };
 
       try {
-        const response = await fetch(STATE.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await response.json();
+        const data = await apiPost('addData', payload);
 
         if (data.status === 'ok') {
           showToast(`บันทึกตัวเลข ${digitVal} สำเร็จ!`, 'success');
@@ -2194,7 +2327,7 @@
         }
       } catch (err) {
         console.error(err);
-        showToast('เชื่อมต่อล้มเหลว กรุณาตรวจสอบอินเทอร์เน็ตและสิทธิ์ของชีต', 'error');
+        showToast('เชื่อมต่อล้มเหลว กรุณาตรวจสอบอินเทอร์เน็ตและฐานข้อมูล', 'error');
         submitBtn.disabled = false;
       } finally {
         btnText.textContent = 'บันทึกข้อมูลลูกค้า';
@@ -2224,20 +2357,22 @@
       lucide.createIcons();
 
       try {
-        const url = `${STATE.apiUrl}?action=getUserData&username=${encodeURIComponent(STATE.currentUser.username)}`;
-        const response = await fetch(url);
-        const data = await response.json();
+        const data = await apiPost('getUserData');
 
         loading.style.display = 'none';
 
-        if (data.status === 'ok' && data.data && data.data.length > 0) {
+        if (data.status !== 'ok') {
+          throw new Error(data.message || 'ดึงข้อมูลจากฐานข้อมูลไม่สำเร็จ');
+        }
+
+        if (data.data && data.data.length > 0) {
           STATE.history = data.data;
 
           // เรนเดอร์ข้อมูลลงตาราง
           let rowsHtml = '';
           data.data.forEach((item, index) => {
             rowsHtml += `
-              <div class="history-item" data-number="${item.digitNumber}" data-time="${item.timestamp}">
+              <div class="history-item" data-id="${item.id}" data-number="${item.digitNumber}" data-time="${item.timestamp}">
                 <div class="swipe-wrapper" ontouchstart="handleSwipeStart(event)" ontouchmove="handleSwipeMove(event)" ontouchend="handleSwipeEnd(event)">
                   <div class="swipe-info">
                     <span class="history-number">${formatDigitNumber(item.digitNumber)}</span>
@@ -2247,13 +2382,13 @@
                     <span class="history-timestamp">${formatThaiDateTime(item.timestamp)}</span>
                   </div>
                   <div class="swipe-action-col hide-on-mobile">
-                    <button class="btn-delete-row" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'))" title="ลบข้อมูล">
+                    <button class="btn-delete-row" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'), '${item.id}')" title="ลบข้อมูล">
                       <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
                     </button>
                   </div>
                 </div>
                 <!-- ปุ่มลบสำหรับ Mobile Swipe ที่ซ่อนอยู่ด้านหลัง -->
-                <div class="swipe-delete-action" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'))">
+                <div class="swipe-delete-action" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'), '${item.id}')">
                   <i data-lucide="trash-2"></i>
                   <span>ลบ</span>
                 </div>
@@ -2269,7 +2404,7 @@
       } catch (err) {
         console.error(err);
         loading.style.display = 'none';
-        tbody.innerHTML = '<div style="text-align: center; color: var(--danger); font-weight: 500; padding: 20px;">ดึงข้อมูลล้มเหลว ตรวจสอบสิทธิ์หรือสลับแท็บใหม่</div>';
+        tbody.innerHTML = `<div style="text-align: center; color: var(--danger); font-weight: 500; padding: 20px;">${err.message || 'ดึงข้อมูลล้มเหลว ตรวจสอบสิทธิ์หรือสลับแท็บใหม่'}</div>`;
         table.style.display = 'block';
       } finally {
         syncIcon.classList.remove('spinner');
@@ -2290,7 +2425,7 @@
     function formatThaiDateTime(dateStr) {
       if (!dateStr) return '';
       try {
-        const date = new Date(dateStr);
+        const date = new Date(String(dateStr).replace(' ', 'T'));
         if (isNaN(date.getTime())) return dateStr;
         
         const day = date.getDate();
@@ -2339,7 +2474,7 @@
       btnIcon.classList.add('spinner');
       lucide.createIcons();
 
-      // ดึงประวัติล่าสุดจากชีตก่อนทำเปรียบเทียบ
+      // ดึงประวัติล่าสุดจากฐานข้อมูลก่อนทำเปรียบเทียบ
       await loadUserHistoryForF2(rawText);
     }
 
@@ -2351,9 +2486,7 @@
       }
 
       try {
-        const url = `${STATE.apiUrl}?action=getUserData&username=${encodeURIComponent(STATE.currentUser.username)}`;
-        const response = await fetch(url);
-        const data = await response.json();
+        const data = await apiPost('getUserData');
 
         if (data.status === 'ok') {
           STATE.history = data.data;
@@ -2369,7 +2502,7 @@
               let rowsHtml = '';
               data.data.forEach((item, index) => {
                 rowsHtml += `
-                  <div class="history-item" data-number="${item.digitNumber}" data-time="${item.timestamp}">
+                  <div class="history-item" data-id="${item.id}" data-number="${item.digitNumber}" data-time="${item.timestamp}">
                     <div class="swipe-wrapper" ontouchstart="handleSwipeStart(event)" ontouchmove="handleSwipeMove(event)" ontouchend="handleSwipeEnd(event)">
                       <div class="swipe-info">
                         <span class="history-number">${formatDigitNumber(item.digitNumber)}</span>
@@ -2379,13 +2512,13 @@
                         <span class="history-timestamp">${formatThaiDateTime(item.timestamp)}</span>
                       </div>
                       <div class="swipe-action-col hide-on-mobile">
-                        <button class="btn-delete-row" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'))" title="ลบข้อมูล">
+                        <button class="btn-delete-row" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'), '${item.id}')" title="ลบข้อมูล">
                           <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
                         </button>
                       </div>
                     </div>
                     <!-- ปุ่มลบสำหรับ Mobile Swipe ที่ซ่อนอยู่ด้านหลัง -->
-                    <div class="swipe-delete-action" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'))">
+                    <div class="swipe-delete-action" onclick="confirmDeleteRow('${item.digitNumber}', '${item.timestamp}', this.closest('.history-item'), '${item.id}')">
                       <i data-lucide="trash-2"></i>
                       <span>ลบ</span>
                     </div>
@@ -2404,7 +2537,7 @@
           // เริ่มทำการเปรียบเทียบข้อมูลที่ป้อนเข้ามา
           compareAndRenderF2(rawText);
         } else {
-          showToast('ไม่สามารถอัปเดตประวัติจากชีตได้: ' + (data.message || ''), 'error');
+          showToast('ไม่สามารถอัปเดตประวัติจากฐานข้อมูลได้: ' + (data.message || ''), 'error');
           resetF2Button();
         }
       } catch (err) {
@@ -2427,7 +2560,7 @@
     }
 
     function compareAndRenderF2(text) {
-      // 1. นำข้อมูลเบอร์ในชีตของผู้ใช้รายนี้ทั้งหมดมาเก็บใน Map เพื่อความรวดเร็วในการค้นหาแบบ O(1)
+      // 1. นำข้อมูลเบอร์ในฐานข้อมูลของผู้ใช้รายนี้ทั้งหมดมาเก็บใน Map เพื่อความรวดเร็วในการค้นหาแบบ O(1)
       const dbNumbersMap = {}; // digitNumber -> timestamp
       STATE.history.forEach(item => {
         let num = String(item.digitNumber).trim();
@@ -2477,7 +2610,7 @@
         });
       }
 
-      // 4. คัดแยกว่าเบอร์ไหนตรงกับในชีตบ้าง
+      // 4. คัดแยกว่าเบอร์ไหนตรงกับในฐานข้อมูลบ้าง
       const matched = [];
       const unmatched = [];
 
@@ -2524,7 +2657,7 @@
                 ${item.details || 'ไม่มีข้อมูลชื่อ/รายละเอียด'}
               </div>
               <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; margin-top: 4px;">
-                <i class="lucide-calendar" style="width: 12px; height: 12px;"></i> บันทึกในชีตเมื่อ: ${formatThaiDateTime(item.timestamp)}
+                <i class="lucide-calendar" style="width: 12px; height: 12px;"></i> บันทึกในระบบเมื่อ: ${formatThaiDateTime(item.timestamp)}
               </div>
             </div>
           `;
@@ -2554,7 +2687,7 @@
                   ${formatDigitNumber(item.digitNumber)}
                 </span>
                 <span style="font-size: 0.75rem; color: #f87171; font-weight: 600; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 2px 6px; border-radius: 4px;">
-                  ไม่มีในชีต
+                  ไม่มีในระบบ
                 </span>
               </div>
               <div style="font-size: 0.85rem; color: var(--text-muted); white-space: pre-line; line-height: 1.5;">
@@ -2635,8 +2768,9 @@
     }
 
     // ─── DELETE ROW LOGIC ──────────────────────────────────
-    function confirmDeleteRow(digitNumber, timestamp, rowElement) {
+    function confirmDeleteRow(digitNumber, timestamp, rowElement, recordId = null) {
       STATE.pendingDelete = {
+        recordId: recordId,
         digitNumber: digitNumber,
         timestamp: timestamp,
         rowElement: rowElement
@@ -2674,7 +2808,7 @@
         return;
       }
       
-      const { digitNumber, timestamp } = STATE.pendingDelete;
+      const { recordId, digitNumber, timestamp } = STATE.pendingDelete;
       
       const submitBtn = document.getElementById('btn-confirm-delete-submit');
       const origHtml = submitBtn.innerHTML;
@@ -2683,20 +2817,13 @@
       lucide.createIcons();
       
       const payload = {
-        action: 'deleteData',
-        username: STATE.currentUser.username,
+        recordId: recordId,
         digitNumber: digitNumber,
         timestamp: timestamp
       };
       
       try {
-        const response = await fetch(STATE.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
-        });
-        
-        const data = await response.json();
+        const data = await apiPost('deleteData', payload);
         
         if (data.status === 'ok') {
           showToast(`ลบข้อมูลหมายเลข ${formatDigitNumber(digitNumber)} สำเร็จ`, 'success');
