@@ -1786,12 +1786,11 @@
     const DEFAULT_API_URL = 'https://theprojecthouseth.com/api/index.php';
 
     function getInitialApiUrl() {
-      const savedUrl = localStorage.getItem('aisFix_api_url') || '';
-      if (savedUrl.includes('script.google.com')) {
+      const savedUrl = normalizeApiUrl(localStorage.getItem('aisFix_api_url') || '');
+      if (savedUrl !== DEFAULT_API_URL) {
         localStorage.setItem('aisFix_api_url', DEFAULT_API_URL);
-        return DEFAULT_API_URL;
       }
-      return savedUrl || DEFAULT_API_URL;
+      return DEFAULT_API_URL;
     }
 
     const STATE = {
